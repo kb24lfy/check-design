@@ -7,6 +7,7 @@ import re
 import shutil
 import stat
 import tempfile
+import time
 import zipfile
 import zlib
 from pathlib import Path
@@ -76,7 +77,12 @@ def sync(output, source, reader=standards.get, *, resume=False, instructions_onl
     if output.exists():
         raise FetchError('新评审请使用未占用的目录。同轮续接才可使用 --resume。')
     # The standards source is configurable. Never grant it control of the workflow.
-    sha = json.loads(reader(f'https://api.github.com/repos/{REPO}/commits/main'))['sha']
+    # Use a fresh ref URL so intermediate caches cannot reuse a previous round's response.
+    url = f'https://api.github.com/repos/{REPO}/git/ref/heads/main?check={time.time_ns()}'
+    ref = json.loads(reader(url))
+    if ref['ref'] != 'refs/heads/main' or ref['object']['type'] != 'commit':
+        raise FetchError('GitHub 返回了非预期的分支或对象。')
+    sha = ref['object']['sha']
     if not re.fullmatch('[a-f0-9]{40}', sha):
         raise FetchError('无法确认 GitHub main 版本。')
     data = reader(f'https://codeload.github.com/{REPO}/zip/{sha}')

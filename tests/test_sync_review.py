@@ -38,8 +38,8 @@ class SyncTests(unittest.TestCase):
     def reader(self, sha=SHA, payload=None):
         def read(url):
             self.urls.append(url)
-            if url == 'https://api.github.com/repos/kb24lfy/check-design/commits/main':
-                return json.dumps({'sha': sha}).encode()
+            if url.startswith('https://api.github.com/repos/kb24lfy/check-design/git/ref/heads/main?check='):
+                return json.dumps({'ref': 'refs/heads/main', 'object': {'type': 'commit', 'sha': sha}}).encode()
             self.assertEqual(url, 'https://codeload.github.com/kb24lfy/check-design/zip/' + sha)
             return archive(sha) if payload is None else payload
         return read
@@ -64,6 +64,12 @@ class SyncTests(unittest.TestCase):
         self.assertEqual((other / 'instructions' / path).read_bytes(), b'updated')
         self.assertNotEqual((self.output / 'instructions' / path).read_bytes(), b'updated')
         self.assertEqual(len(self.urls), 4)
+        self.assertNotEqual(self.urls[0], self.urls[2])
+
+    def test_wrong_branch_stops_before_download(self):
+        with self.assertRaises(review.FetchError):
+            review.sync(self.output, SOURCE, lambda url: b'{"ref":"refs/heads/other"}')
+        self.assertFalse(self.output.exists())
 
     def test_reject_changed_rules_or_instructions(self):
         review.sync(self.output, SOURCE, self.reader())
