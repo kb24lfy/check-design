@@ -6,9 +6,9 @@
 
 ## GitHub 标准来源
 
-正式判定前按 [标准读取](standards-reading.md) 完整初始化本轮快照，读取其中的 `standards/visual.md`、`standards/visual-tokens.json`、`standards/design-rules.md` 及其示例图。数值与正文、条件、冲突、例外和暂缓说明共同使用。
+正式判定前按 [标准读取](standards-reading.md) 确认本轮快照完整，读取其中的 `standards/visual.md`、`standards/visual-tokens.json`、`standards/design-rules.md` 及其示例图。数值与正文、条件、冲突、例外和暂缓说明共同使用。
 
-默认仓库 `kb24lfy/check-design`，分支 `main`，文件清单 `standards/manifest.json`。新评审解析最新提交并固定 SHA，所有文件均从该 SHA 读取；本轮续接复用同一快照，不途中换版。不得沿用上次评审缓存，不能在读取失败时静默改用打包标准或历史值。
+默认仓库 `kb24lfy/check-design`，分支 `main`，文件清单 `standards/manifest.json`。本机入口已为新评审固定标准 SHA，所有标准文件均从该 SHA 读取；本轮续接复用同一快照，不途中换版。不得沿用上次评审缓存，不能在读取失败时静默改用打包标准或历史值。
 
 原四个 Figma 规范节点与飞书《设计规则》仅作为迁移出处，已在 GitHub 标准中保留。正式评审不再要求重新访问这些组织资源，不自动与原出处双向同步；不将 GitHub 新旧规则和上游新内容混用。必要示例图随快照完整下载。
 

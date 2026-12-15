@@ -21,7 +21,7 @@
 
 ### 也可以手动安装
 
-下载 [最新安装包](https://github.com/kb24lfy/check-design/releases/latest)，完整解压。macOS 双击 `安装.command`，或在解压目录运行：
+下载 [最新安装包](https://github.com/kb24lfy/check-design/archive/refs/heads/main.zip)，完整解压。macOS 双击 `安装.command`，或在解压目录运行：
 
 ```sh
 python3 install.py
@@ -55,21 +55,25 @@ PRD：对应需求文档链接（可选）
 
 CLEAR 先符合、后不符合，未判定最后；同状态按 C、L、E、A、R。评论通过官方 REST API，字段使用【当前】【依据】【建议】等格式，不展示裸节点 ID。跨模块同一问题复用一条评论，已有同问题讨论先查重。运行时权限、算法和业务计算不能仅凭静态稿判错。
 
-## 三个云端标准
+## 自动更新
+
+每次新调用时，Codex 按本机入口运行同步脚本，读取 GitHub main 最新的 [评审指令](skills/check-design/SKILL.md)、[配套流程和报告模板](skills/check-design/references) 及以下标准。同一轮固定版本，避免补充材料时判定依据突变。更新写入任务目录，不覆盖安装目录。仅有 PRD 时只准备指令。
+
+**旧版用户需先从 main 安装一次新版入口**。此后修改评审正文、检查清单、报告模板、评论规则或设计标准，无需重新安装。本机入口、Skill 发现信息、Python 程序和凭据配置不随评审自动替换。请仅将可信的评审指令合入 main。
+
+### 三个云端标准
 
 - [CLEAR 法则](standards/clear.md)
 - [视觉规范](standards/visual.md) 与 [精确数值](standards/visual-tokens.json)
 - [设计规则](standards/design-rules.md)
 
-每轮新评审查询 main 最新提交，按同一提交完整下载清单中的内容和必要示例图，校验成功后固定版本。本轮续接复用，下一轮重新读取。报告在原来源说明位置记录标准版本、完整提交 SHA 和读取时间；报告表格与评论程序不随云端标准内容更新而改变。
-
-脚本手动检查示例：
+默认每轮只发两次 GitHub 请求，先查 main 的提交 SHA，再读取该提交的归档。同步程序只写出指令文档及标准清单里的文件。完整校验后，按输出的 `instructions` 和 `rules` 路径读取。本机脚本可手动验证同步，不会发评论。
 
 ```sh
-python3 skills/check-design/scripts/fetch_standards.py --output /你的评审目录/standards-snapshot
+python3 skills/check-design/scripts/sync_review.py --output /你的评审目录/本轮快照
 ```
 
-默认源见 `skills/check-design/standards-source.json`。读取公开标准不需要 GitHub Token；当前脚本只支持公开仓库。远端标准作为评审数据读取，不执行其中的程序，也不自动更新本机 Skill。网络/校验失败会明确停止依赖该来源的判定，不冒用旧版。
+新评审必须指定新目录。同轮续接使用原命令加 `--resume`，离线复核快照。失败会明确报错，不回退到旧版。标准仅作数据，修改本机 `standards-source.json` 可单独指定兼容公开标准源，执行指令始终取自本仓库。此时两个来源独立固定版本，报告分别注明。
 
 原 Figma 和飞书规范保留为出处。迁移后需要在本仓库维护标准；原出处后续更改不会自动同步。来源冲突和既有暂缓项均保留，详见标准正文。
 
@@ -79,6 +83,6 @@ python3 skills/check-design/scripts/fetch_standards.py --output /你的评审目
 2. 如果改变文件或示例图，执行 `python3 tools/update_manifest.py` 更新 SHA256 清单。
 3. 执行 `python3 -m unittest discover -s tests -v`。
 4. 提交并合并到 main，下一轮评审读取新版本。标准版本号可在 manifest.json 中更新。
-5. 仅标准内容变化不要求重装 Skill；Skill 流程、安装器或脚本升级时重新安装。可将 ZIP 和更新说明发布到 GitHub Releases。
+5. 调整评审流程时，修改 SKILL.md「设计检查」及其后正文或 references 下相应的 Markdown 文件。修改本机入口或程序时需另行安装更新。
 
 开源包不包含任何真实 PRD、评审记录、目标设计截图或个人 Token。规范来源与迁移信息见 [来源说明](SOURCES.md)。

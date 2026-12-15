@@ -14,7 +14,7 @@
 
 ## 凭据与权限
 
-使用随附 [figma_comments.py](../scripts/figma_comments.py)，仅依赖 Python 3 标准库。它按顺序读取：
+使用本机安装目录的 `scripts/figma_comments.py`，仅依赖 Python 3 标准库。它按顺序读取：
 
 1. 进程环境变量 `FIGMA_ACCESS_TOKEN`。
 2. macOS 上明确配置的钥匙串通用密码项目：service 为 `check-design.figma`、account 为 `personal-access-token`。仅查这个项目，不遍历其他凭据；钥匙串访问若需要用户授权，遵从系统提示。
@@ -62,7 +62,7 @@ PRD 标题选用 `【PRD 与 UI 一致性｜明确不一致：具体问题】` �
 
 ## 发布、去重与验证
 
-以下脚本路径相对本 Skill 目录；工作文件路径使用本次实际绝对路径：
+以下脚本路径相对本机安装目录，不能从评审快照运行程序；工作文件路径使用本次实际绝对路径：
 
 ```sh
 python3 scripts/figma_comments.py list --file-key FILE_KEY --output /absolute/work/comments.json

@@ -34,18 +34,25 @@ def config_read(path):
     return data
 
 def get(url):
-    if not url.startswith('https://api.github.com/repos/'):
+    if not (url.startswith('https://api.github.com/repos/') or
+            re.fullmatch(r'https://codeload\.github\.com/kb24lfy/check-design/zip/[a-f0-9]{40}', url)):
         raise FetchError('仅允许 GitHub 官方内容接口。')
-    req = request.Request(url, headers={'Accept': ('application/vnd.github.raw+json' if '/contents/' in url else 'application/vnd.github+json'), 'User-Agent': 'check-design-standards/1'})
+    accept = 'application/vnd.github.raw+json' if '/contents/' in url else 'application/vnd.github+json'
+    limit = MAX_FILE
+    if url.startswith('https://codeload.github.com/'):
+        limit = 16 * 1024 * 1024
+        accept = 'application/zip'
+    req = request.Request(url, headers={'Accept': accept, 'Cache-Control': 'no-cache',
+                                        'User-Agent': 'check-design-standards/2'})
     try:
         with request.build_opener(NoRedirect()).open(req, timeout=30) as response:
-            result = response.read(MAX_FILE + 1)
+            result = response.read(limit + 1)
     except error.HTTPError as exc:
         raise FetchError(f'GitHub HTTP {exc.code}，未使用旧标准；请检查仓库公开状态、网络或限流。') from None
     except (error.URLError, TimeoutError, OSError):
         raise FetchError('GitHub 读取失败，未使用旧标准。') from None
-    if len(result) > MAX_FILE:
-        raise FetchError('标准文件超过大小限制。')
+    if len(result) > limit:
+        raise FetchError('下载文件超过大小限制。')
     return result
 
 def validate_manifest(data):
@@ -99,6 +106,10 @@ def fetch(source, output, reader=get):
         raise FetchError('未取得有效提交版本。')
     def content(path):
         return reader(base+'/contents/'+parse.quote(path, safe='/')+'?ref='+sha)
+    return fetch_pinned(source, output, sha, content)
+
+def fetch_pinned(source, output, sha, content):
+    """Validate and publish a standards snapshot from a single commit."""
     manifest_bytes = content(source['manifest'])
     manifest = json.loads(manifest_bytes)
     items = validate_manifest(manifest)
